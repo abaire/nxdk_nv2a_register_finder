@@ -21,12 +21,16 @@
 #include <vector>
 
 #include "debug_output.h"
+#include "nxdk_ext.h"
 #include "pgraph_diff_token.h"
 #include "tests/set_light_control.h"
 #include "tests/set_light_enable.h"
 #include "tests/set_specular_enable.h"
 #include "tests/set_specular_params.h"
 #include "tests/set_infinite_half_vector.h"
+#include "tests/set_color_material.h"
+#include "tests/set_float_method.h"
+#include "tests/set_light_two_side_enable.h"
 
 #define MAX_FILE_PATH_SIZE 248
 #define MAX_FILENAME_SIZE 42
@@ -116,6 +120,14 @@ static bool EnsureDriveMounted(char drive_letter) {
     test.Cleanup(); \
   } while (0)
 
+#define TEST_FLOAT_METHOD(method, num_components)                    \
+  do {                                                               \
+    auto test = SetFloatMethod(#method, method, num_components, fp); \
+    test.Initialize();                                               \
+    test.Run();                                                      \
+    test.Cleanup();                                                  \
+  } while (0)
+
 static void RunTests() {
   std::string log_file =
       std::string(kOutputDirectoryPath) + "\\" + kLogFileName;
@@ -133,6 +145,12 @@ static void RunTests() {
   TEST(SetSpecularEnable);
   TEST(SetSpecularParams);
   TEST(SetInfiniteHalfVector);
+  TEST(SetLightTwoSideEnable);
+  TEST(SetColorMaterial);
+  TEST_FLOAT_METHOD(NV097_SET_MATERIAL_ALPHA, 1);
+  TEST_FLOAT_METHOD(NV097_SET_BACK_MATERIAL_ALPHA, 1);
+  TEST_FLOAT_METHOD(NV097_SET_SCENE_AMBIENT_COLOR_BACK, 3);
+  TEST_FLOAT_METHOD(NV097_SET_MATERIAL_EMISSION_BACK, 3);
 
   if (fp) {
     fclose(fp);

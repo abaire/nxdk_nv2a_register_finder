@@ -82,12 +82,18 @@ add_executable(
         src/pgraph_diff_token.h
         src/tests/set_color_key_color.cpp
         src/tests/set_color_key_color.h
+        src/tests/set_color_material.cpp
+        src/tests/set_color_material.h
+        src/tests/set_float_method.cpp
+        src/tests/set_float_method.h
         src/tests/set_infinite_half_vector.cpp
         src/tests/set_infinite_half_vector.h
         src/tests/set_light_control.cpp
         src/tests/set_light_control.h
         src/tests/set_light_enable.cpp
         src/tests/set_light_enable.h
+        src/tests/set_light_two_side_enable.cpp
+        src/tests/set_light_two_side_enable.h
         src/tests/set_specular_enable.cpp
         src/tests/set_specular_enable.h
         src/tests/set_specular_params.cpp
@@ -106,6 +112,7 @@ target_include_directories(
         PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/src"
         "${CMAKE_SOURCE_DIR}/third_party"
+        "${CMAKE_SOURCE_DIR}/third_party/pbkitplusplus/src"
         "${CMAKE_CURRENT_BINARY_DIR}"
 )
 
