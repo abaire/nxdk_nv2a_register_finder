@@ -12,3 +12,5 @@ target_compile_options(
         -Wno-everything
 )
 target_link_options(printf PRIVATE "/debug:none")
+
+add_subdirectory(pbkitplusplus)

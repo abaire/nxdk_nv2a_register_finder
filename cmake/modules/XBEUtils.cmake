@@ -16,6 +16,8 @@
 
 include(CMakeParseArguments)
 
+set(_XBEUTILS_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}")
+
 set(CXBE_TOOL_PATH "${NXDK_DIR}/tools/cxbe/cxbe")
 set(EXTRACT_XISO_TOOL_PATH "${NXDK_DIR}/tools/extract-xiso/build/extract-xiso")
 
@@ -49,7 +51,7 @@ function(split_debug)
             COMMAND "${CMAKE_COMMAND}" -E copy "${exe_file}" "${output}"
             COMMAND "${CMAKE_OBJCOPY}" --strip-debug "${exe_file}"
             COMMAND "${CMAKE_OBJCOPY}" "--add-gnu-debuglink=${output}" "${exe_file}"
-            COMMENT Splitting debug information to reduce binary size...
+            COMMENT "Splitting debug information to reduce binary size..."
             VERBATIM
             BYPRODUCTS "${output}"
     )
@@ -124,6 +126,7 @@ function(add_xbe)
             "-OUT:${XBE_OUTPUT_PATH}"
             "${exe_file}"
             DEPENDS "${exe_file}"
+            VERBATIM
     )
 
     # Copy resources to the staging directory.
@@ -168,16 +171,18 @@ function(add_xbe)
         set(RESOURCE_DIRS_RECEIPT "${${target}_RESOURCE_DIRS_RECEIPT_OUTPUT_PATH}")
         _make_abs_paths(XBE_RESOURCE_DIRS)
 
+        string(REPLACE "/" "_" sync_resource_dirs_target_name "${RESOURCE_DIRS_RECEIPT}")
+
         # sync_resource_dirs runs unconditionally on every build. The script
         # produces RESOURCE_DIRS_RECEIPT.hack as a byproduct if any files in the
         # staging dir were modified. Users of this rule should depend on
         # RESOURCE_DIRS_RECEIPT.
         add_custom_target(
-                sync_resource_dirs
+                "sync_resource_dirs_${sync_resource_dirs_target_name}"
                 BYPRODUCTS
                 "${RESOURCE_DIRS_RECEIPT}.hack"
                 COMMAND
-                "${CMAKE_SOURCE_DIR}/cmake/modules/SyncResourceDirs.py"
+                "${_XBEUTILS_MODULE_PATH}/SyncResourceDirs.py"
                 "${XBE_STAGING_DIR}"
                 --receipt "${RESOURCE_DIRS_RECEIPT}.hack"
                 -r ${XBE_RESOURCE_ROOTS}
