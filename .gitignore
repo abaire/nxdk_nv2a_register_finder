@@ -44,3 +44,8 @@ resources/nxdk_pgraph_tests_config.json
 cmake-build*/
 
 # /CLion ####
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/

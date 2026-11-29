@@ -1,0 +1,30 @@
+[project]
+name = "nv2a-remote"
+version = "0.1.0"
+description = "Host client and MCP server for the nxdk_nv2a_register_finder remote control mode"
+requires-python = ">=3.10"
+dependencies = [
+    "mcp>=2.3,<3",
+]
+
+[project.scripts]
+nv2a-remote = "nv2a_remote.cli:main"
+nv2a-remote-mcp = "nv2a_remote.mcp_server:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/nv2a_remote"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120

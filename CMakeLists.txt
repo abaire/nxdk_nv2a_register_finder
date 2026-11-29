@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.21)
+cmake_minimum_required(VERSION 3.30)
 project(nxdk_nv2a_register_finder)
 
 set(
@@ -71,13 +71,34 @@ macro(set_compile_and_link_options TARGET_NAME)
     endif ()
 endmacro()
 
-add_executable(
-        nxdk_nv2a_register_finder
+# Sources shared by the register finder and remote control executables.
+add_library(
+        nv2a_register_finder_common
+        STATIC
         src/debug_output.cpp
         src/debug_output.h
-        src/main.cpp
         src/pbkit_ext.cpp
         src/pbkit_ext.h
+)
+set_compile_and_link_options(nv2a_register_finder_common)
+target_include_directories(
+        nv2a_register_finder_common
+        PUBLIC
+        "${CMAKE_CURRENT_SOURCE_DIR}/src"
+        "${CMAKE_SOURCE_DIR}/third_party"
+)
+target_link_libraries(
+        nv2a_register_finder_common
+        PUBLIC
+        pbkitplusplus
+        NXDK::NXDK
+        NXDK::NXDK_CXX
+        printf
+)
+
+add_executable(
+        nxdk_nv2a_register_finder
+        src/main.cpp
         src/pgraph_diff_token.cpp
         src/pgraph_diff_token.h
         src/tests/set_color_key_color.cpp
@@ -112,27 +133,58 @@ target_include_directories(
         PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/src"
         "${CMAKE_SOURCE_DIR}/third_party"
-        "${CMAKE_SOURCE_DIR}/third_party/pbkitplusplus/src"
         "${CMAKE_CURRENT_BINARY_DIR}"
 )
 
 target_link_libraries(
         nxdk_nv2a_register_finder
         PRIVATE
-        NXDK::NXDK
-        NXDK::NXDK_CXX
-        printf
+        nv2a_register_finder_common
 )
 
+# Each XBE is staged in xbe/<xiso target name> so that deploy tooling keyed on
+# the CMake target name (e.g., xbe/$CMakeCurrentTargetName$ in CLion) picks up
+# the XBE that belongs to the target being deployed.
 add_xbe(
-        xbe_file "${EXECUTABLE_BINARY}"
+        nxdk_nv2a_register_finder_xiso "${EXECUTABLE_BINARY}"
         TITLE "NV2A RegFinder"
         RESOURCE_ROOTS
         "${CMAKE_SOURCE_DIR}/resources"
         RESOURCE_DIRS
         "${CMAKE_SOURCE_DIR}/resources"
 )
-add_xiso(nxdk_nv2a_register_finder_xiso xbe_file)
+add_xiso(nxdk_nv2a_register_finder_xiso nxdk_nv2a_register_finder_xiso)
+
+# Remote control server. Does not run any of the batch tests; instead it shows
+# its IP address and port on screen and services nv2a_remote clients.
+add_executable(
+        nxdk_nv2a_register_finder_remote
+        src/remote/nv2a_hardware.cpp
+        src/remote/nv2a_hardware.h
+        src/remote/remote_command_handler.cpp
+        src/remote/remote_command_handler.h
+        src/remote/remote_main.cpp
+        src/remote/remote_protocol.h
+        src/remote/remote_server.cpp
+        src/remote/remote_server.h
+)
+
+split_debug(nxdk_nv2a_register_finder_remote)
+
+set(REMOTE_EXECUTABLE_BINARY "${CMAKE_CURRENT_BINARY_DIR}/nxdk_nv2a_register_finder_remote.exe")
+set_compile_and_link_options(nxdk_nv2a_register_finder_remote)
+
+target_link_libraries(
+        nxdk_nv2a_register_finder_remote
+        PRIVATE
+        nv2a_register_finder_common
+)
+
+add_xbe(
+        nxdk_nv2a_register_finder_remote_xiso "${REMOTE_EXECUTABLE_BINARY}"
+        TITLE "RegFinder Remote"
+)
+add_xiso(nxdk_nv2a_register_finder_remote_xiso nxdk_nv2a_register_finder_remote_xiso)
 
 
 # Deployment via xbdm_gdb_bridge - https://github.com/abaire/xbdm_gdb_bridge
